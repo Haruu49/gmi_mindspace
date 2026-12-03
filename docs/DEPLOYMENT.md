@@ -7,7 +7,7 @@ Google Play or App Store submission, and the app must not be submitted to either
 |---|---|
 | App name | GMI MindSpace |
 | Android package / iOS bundle ID | `my.edu.gmi.mindspace` |
-| Version | `1.0.0+1` (`pubspec.yaml`: name `1.0.0`, build number `1`) |
+| Version | `1.0.0+2` (`pubspec.yaml`: name `1.0.0`, build number `2`) |
 | Supabase project | `gmi-mindspace-dev` (the only project that exists today) |
 | Auth deep link | `my.edu.gmi.mindspace://auth-callback` |
 | Distribution | GitHub Releases (pre-release, public download) – see §2.4 |
@@ -215,10 +215,10 @@ an app record in App Store Connect; creating that record and uploading a TestFli
 ## 4. Supabase checklist for each environment
 
 - [ ] All migrations applied in order (`supabase db push`), including `015_counsellor_signup` and `016_learning_files`.
-- [ ] Authentication ▸ URL configuration: `my.edu.gmi.mindspace://auth-callback` in redirect URLs.
+- [ ] Authentication ▸ URL configuration: `my.edu.gmi.mindspace://auth-callback` in redirect URLs and as Site URL (not `localhost:3000`).
 - [ ] Authentication ▸ Providers ▸ Email: *Confirm email* **on**.
-- [ ] Authentication ▸ Email templates ▸ Confirm signup: contains `{{ .Token }}` **and** `{{ .ConfirmationURL }}`.
-- [ ] Authentication ▸ SMTP: your own provider (built-in sender is rate-limited).
+- [ ] Authentication ▸ SMTP: your own provider (built-in sender is rate-limited and blocks template editing on new Free projects).
+- [ ] Authentication ▸ Email templates ▸ Confirm signup: `supabase/email-templates/confirm-signup.html` pasted, email OTP length 6. Test one counsellor and one student sign-up.
 - [ ] Authentication ▸ Password security: enable **leaked password protection** (currently off).
 - [ ] Database ▸ Extensions: `pg_cron` on (reminders).
 - [ ] At least one administrator assigned (see README › Supabase setup).

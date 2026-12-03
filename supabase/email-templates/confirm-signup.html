@@ -1,10 +1,11 @@
 <!--
-  Supabase ▸ Authentication ▸ Emails ▸ Templates ▸ "Confirm signup"
-  Subject: Your GMI MindSpace code: {{ .Token }}
+  Supabase: Authentication > Emails > Templates > "Confirm signup"
+  Subject: Confirm your GMI MindSpace account
 
-  Contains BOTH:
-    {{ .Token }}            – the 6-digit code counsellors type into the app
-    {{ .ConfirmationURL }}  – the link students tap to confirm their account
+  Counsellors get ONLY the 6-digit code; students get ONLY the link.
+  The code and the link are the same one-time token, so opening the link (or a
+  mail scanner opening it) makes the code stop working. Never show both.
+  Only the app's counsellor sign-up sets "signup_type".
 -->
 <div style="font-family: Arial, Helvetica, sans-serif; max-width: 480px; margin: 0 auto; color: #263247;">
   <h2 style="color: #6E5296; margin-bottom: 4px;">GMI MindSpace</h2>
@@ -12,19 +13,21 @@
 
   <p>Welcome! Please confirm your email address.</p>
 
-  <p><strong>Counsellors</strong> – enter this code in the app:</p>
+  {{ if .Data.signup_type }}
+  <p>Enter this code in the GMI MindSpace app:</p>
   <p style="font-size: 32px; font-weight: bold; letter-spacing: 8px; background: #EDE6F5; padding: 12px 16px; border-radius: 12px; text-align: center;">
     {{ .Token }}
   </p>
-
-  <p><strong>Students</strong> – open this email on your phone and tap:</p>
+  {{ else }}
+  <p>Open this email on your phone and tap:</p>
   <p>
     <a href="{{ .ConfirmationURL }}" style="display: inline-block; background: #9274B8; color: #ffffff; padding: 12px 20px; border-radius: 24px; text-decoration: none;">
       Confirm my email
     </a>
   </p>
+  {{ end }}
 
   <p style="color: #7B8290; font-size: 13px;">
-    The code and link expire in 1 hour. If you did not sign up for GMI MindSpace, you can ignore this email.
+    This expires in 1 hour. If you did not sign up for GMI MindSpace, you can ignore this email.
   </p>
 </div>

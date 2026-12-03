@@ -11,7 +11,7 @@ Status on 2026-11-24. Severity: **High** = must be fixed before any real student
 | H2 | No production Supabase project | The signed APK and the iOS configuration point at `gmi-mindspace-dev`, which also holds fictional test accounts and sample content. | Create a separate production project, apply all migrations, build with a production `env/*.json`. |
 | H3 | Privacy / PDPA review not done | No formal review under Malaysia's Personal Data Protection Act, no data-retention period for mood and journal entries, no documented deletion-on-request process. | Institution's data-protection officer reviews; decide retention and deletion. |
 | H4 | No administrator on the dev project | `user_roles` has 0 admins, so **Admin ▸ User accounts / Audit log / Settings** cannot be used. | Promote one staff account (README › Supabase setup, step 7). |
-| H5 | Counsellor sign-up email setup not done | Migration 015 is applied, but the *Confirm signup* template does not yet contain `{{ .Token }}` and no custom SMTP is configured, so counsellors would not receive a code. | Dashboard steps in [DEPLOYMENT.md](DEPLOYMENT.md#4-supabase-checklist-for-each-environment). |
+| H5 | Counsellor sign-up email setup not done | Migration 015 is applied, but no custom SMTP is configured (which a new Free project needs before its *Confirm signup* template can be edited), so counsellors receive a link instead of a code. The Site URL / redirect URL was fixed on 2026-12-04 (before that, email links confirmed the address but opened `http://localhost:3000`). App workaround: **I already confirmed using the email link** on the code screen. | Dashboard steps in [DEPLOYMENT.md](DEPLOYMENT.md#4-supabase-checklist-for-each-environment). |
 
 ## Medium
 

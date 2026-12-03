@@ -189,14 +189,15 @@ Steps below are for setting up **another** project (e.g. production).
    - with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`, **or**
    - paste each file from `supabase/migrations/` into the SQL editor, in order.
 3. (Optional) Run `supabase/seed/seed.sql` in the SQL editor for sample content.
-4. **Authentication ▸ URL configuration:** add `my.edu.gmi.mindspace://auth-callback` to the redirect URLs.
+4. **Authentication ▸ URL configuration:** add `my.edu.gmi.mindspace://auth-callback` to the redirect URLs **and** set it as the Site URL. Otherwise email links open the default `http://localhost:3000`.
 5. **Authentication ▸ Providers ▸ Email:** keep *Confirm email* on.
 6. **Database ▸ Extensions:** enable `pg_cron`, then re-run migration `008` (or run the `cron.schedule` line from it) for reminders.
 7. Create the first administrator: sign up in the app with a staff e-mail, then in the SQL editor run
    `update public.user_roles set role = 'admin' where user_id = (select id from auth.users where email = '<that e-mail>');`
 8. **Counsellor sign-up (migration `015`):** counsellors sign up themselves in the app (**Counsellor Login ▸ Sign up**) with full name, Staff ID, a `@gmi.edu.my` email and a password. They receive a 6-digit code by email and become counsellors as soon as they enter it. For this to work:
-   - **Authentication ▸ Email templates ▸ Confirm signup:** include `{{ .Token }}` (the 6-digit code) in the message, and keep `{{ .ConfirmationURL }}` so students still get their link.
-   - **Authentication ▸ SMTP:** configure your own SMTP provider. Supabase's built-in sender is heavily rate-limited and not meant for real users.
+   - **Authentication ▸ SMTP (do this first):** configure your own SMTP provider. Supabase's built-in sender is heavily rate-limited and not meant for real users, and Free projects created since 2026-06-03 cannot edit email templates while using it.
+   - **Authentication ▸ Email templates ▸ Confirm signup:** paste `supabase/email-templates/confirm-signup.html`. It shows counsellors only the 6-digit code and students only the link; never show both, because opening the link uses up the code. The email OTP length must be 6.
+   - Until that is done, counsellors receive a link instead of a code. They open it, then tap **I already confirmed using the email link** in the app.
    - Keep *Confirm email* on (step 5). With it off, no code is sent and counsellor sign-up refuses to continue.
    - Accepted risk: anyone who owns a `@gmi.edu.my` mailbox (for example a lecturer) can self-register as a counsellor. Every promotion is written to the audit log, and administrators can still demote or deactivate accounts in **Admin ▸ User accounts**.
 
