@@ -112,6 +112,27 @@ class _CounsellorRegisterScreenState extends ConsumerState<CounsellorRegisterScr
     }
   }
 
+  Future<void> _continueAfterLink() async {
+    if (_loading) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _loading = true;
+      _error = null;
+      _info = null;
+    });
+    try {
+      await ref.read(authControllerProvider.notifier).continueAfterEmailLink(
+            email: _email.text,
+            password: _password.text,
+          );
+      // On success the router sends the new counsellor to their dashboard.
+    } catch (e) {
+      if (mounted) setState(() => _error = AppFailure.from(e).message);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   Future<void> _resend() async {
     if (_loading || _cooldown > 0) return;
     setState(() {
@@ -284,6 +305,11 @@ class _CounsellorRegisterScreenState extends ConsumerState<CounsellorRegisterScr
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            AppButton.text(
+              key: const Key('counsellor_confirmed_by_link'),
+              label: 'I already confirmed using the email link',
+              onPressed: _loading ? null : _continueAfterLink,
+            ),
             AppButton.text(
               key: const Key('counsellor_code_resend'),
               label: _cooldown > 0 ? 'Resend code (${_cooldown}s)' : 'Resend code',

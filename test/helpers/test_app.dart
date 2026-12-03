@@ -68,6 +68,12 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> signIn({required String email, required String password}) async {
     final p = accounts[email.trim().toLowerCase()];
+    if (p == null && _pendingCounsellors.containsKey(email.trim().toLowerCase()) && password == testPassword) {
+      throw const AppFailure(
+        'Please confirm your email first. Check your inbox for the link.',
+        kind: FailureKind.auth,
+      );
+    }
     if (p == null || password != testPassword) {
       throw const AppFailure('Incorrect email or password.', kind: FailureKind.auth);
     }
@@ -103,14 +109,24 @@ class FakeAuthRepository implements AuthRepository {
     if (pending == null || code.trim() != validCode) {
       throw const AppFailure('That code is not right or has expired. Request a new one.', kind: FailureKind.auth);
     }
-    _current = UserProfile(
-      id: 'new-counsellor',
-      fullName: pending.$1,
-      role: takenStaffIds.contains(pending.$2) ? AppRole.student : AppRole.counsellor,
-      isActive: true,
-      email: email.trim().toLowerCase(),
-    );
+    _current = _confirmCounsellor(email);
     _events.add(AuthEvent.signedIn);
+  }
+
+  /// Simulates opening the e-mailed link on another device: the address is
+  /// confirmed on the server, but this app gets no session and no event.
+  void confirmByLink(String email) => _confirmCounsellor(email);
+
+  UserProfile _confirmCounsellor(String email) {
+    final key = email.trim().toLowerCase();
+    final (name, staffId) = _pendingCounsellors[key]!;
+    return accounts[key] = UserProfile(
+      id: 'new-counsellor',
+      fullName: name,
+      role: takenStaffIds.contains(staffId) ? AppRole.student : AppRole.counsellor,
+      isActive: true,
+      email: key,
+    );
   }
 
   @override

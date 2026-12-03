@@ -11,7 +11,7 @@ For GMI counsellors (and administrators, who use the same sign-in screen).
 
 1. Welcome screen ▸ **Counsellor Login** ▸ **New counsellor? Sign up**.
 2. Enter full name, **Staff ID** (3–20 letters or numbers), your **@gmi.edu.my** email and a password.
-3. Tap **Send me a code**. Enter the **6-digit code** from the email ▸ **Verify and continue**.
+3. Tap **Send me a code**. Enter the **6-digit code** from the email ▸ **Verify and continue**. If the email has a link instead of a code, open it once, then tap **I already confirmed using the email link** in the app.
 4. You land on the counsellor dashboard.
 
 If you see *"Your email is verified, but counsellor access could not be activated"*, your Staff ID

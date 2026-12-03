@@ -195,13 +195,30 @@ class AuthController extends Notifier<SessionState> {
   /// Confirms the e-mailed code. The database turns a verified @gmi.edu.my
   /// sign-up into a counsellor; if it did not (e.g. the Staff ID is already
   /// taken) the person is signed out with a clear message.
-  Future<void> verifyCounsellorCode({required String email, required String code}) async {
+  Future<void> verifyCounsellorCode({required String email, required String code}) =>
+      _openNewCounsellor(() => _repo.verifyEmailCode(email: email, code: code));
+
+  /// For a counsellor who confirmed with the e-mailed link instead of the
+  /// code. The link may have been opened on another device, so this app gets
+  /// no session from it: sign in with the password they just chose.
+  Future<void> continueAfterEmailLink({required String email, required String password}) =>
+      _openNewCounsellor(() => _repo.signIn(email: email, password: password));
+
+  Future<void> _openNewCounsellor(Future<void> Function() authenticate) async {
     _signingIn = true;
     try {
-      await _repo.verifyEmailCode(email: email, code: code);
+      await authenticate();
       final profile = await _repo.fetchCurrentProfile();
       if (profile == null) {
         throw const AppFailure('We could not load your account. Please try again.');
+      }
+      if (!profile.isActive) {
+        _userSignedOut = true;
+        await _repo.signOut();
+        throw const AppFailure(
+          'This account has been deactivated. Please contact the GMI Counselling Unit.',
+          kind: FailureKind.permission,
+        );
       }
       if (profile.role == AppRole.student) {
         _userSignedOut = true;

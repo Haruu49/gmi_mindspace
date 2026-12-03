@@ -3,6 +3,7 @@ import 'package:gmi_mindspace/features/authentication/presentation/counsellor_re
 import 'package:gmi_mindspace/features/authentication/presentation/login_screen.dart';
 import 'package:gmi_mindspace/features/authentication/presentation/password_screens.dart';
 import 'package:gmi_mindspace/features/authentication/presentation/register_screen.dart';
+import 'package:gmi_mindspace/shared/models/user_profile.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_app.dart';
@@ -201,6 +202,68 @@ void main() {
       await tapKey(tester, 'counsellor_code_submit');
       expect(find.textContaining('counsellor access could not be activated'), findsOneWidget);
       expect(fake.signOutCalls, 1);
+    });
+
+    testWidgets('after confirming by link on another device, the counsellor can continue', (tester) async {
+      final fake = await pumpFullApp(tester);
+      await tester.ensureVisible(find.text('Counsellor Login'));
+      await tester.tap(find.text('Counsellor Login'));
+      await tester.pumpAndSettle();
+      await tapKey(tester, 'counsellor_login_signup');
+      await fillForm(tester);
+      await tapKey(tester, 'counsellor_register_submit');
+      fake.confirmByLink('carla.new@gmi.edu.my');
+      await tapKey(tester, 'counsellor_confirmed_by_link');
+      expect(find.text('Pending requests'), findsOneWidget);
+    });
+
+    testWidgets('continuing before the link is opened asks to confirm and stays on the code step', (tester) async {
+      await open(tester);
+      await fillForm(tester);
+      await tapKey(tester, 'counsellor_register_submit');
+      await tapKey(tester, 'counsellor_confirmed_by_link');
+      expect(find.textContaining('Please confirm your email first'), findsOneWidget);
+      expect(find.byKey(const Key('counsellor_code')), findsOneWidget);
+    });
+
+    testWidgets('confirmed by link with a taken Staff ID: no counsellor access, signed out', (tester) async {
+      final fake = await open(tester);
+      fake.takenStaffIds.add('STF001');
+      await fillForm(tester);
+      await tapKey(tester, 'counsellor_register_submit');
+      fake.confirmByLink('carla.new@gmi.edu.my');
+      await tapKey(tester, 'counsellor_confirmed_by_link');
+      expect(find.textContaining('counsellor access could not be activated'), findsOneWidget);
+      expect(fake.currentUserId, isNull);
+    });
+
+    testWidgets('a deactivated counsellor cannot get back in through the code step', (tester) async {
+      final fake = await open(tester);
+      // Supabase answers a repeat sign-up like a new one, so the code step opens.
+      fake.accounts['carla.new@gmi.edu.my'] = UserProfile(
+        id: 'counsellor-off',
+        fullName: 'Carla New',
+        role: AppRole.counsellor,
+        isActive: false,
+        email: 'carla.new@gmi.edu.my',
+      );
+      await fillForm(tester);
+      await tapKey(tester, 'counsellor_register_submit');
+      await tapKey(tester, 'counsellor_confirmed_by_link');
+      expect(find.textContaining('deactivated'), findsOneWidget);
+      expect(fake.currentUserId, isNull);
+    });
+
+    testWidgets('the code step fits a small phone with 130% text', (tester) async {
+      setScreenSize(tester, const Size(320, 568));
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await open(tester);
+      await fillForm(tester);
+      await tapKey(tester, 'counsellor_register_submit');
+      await tester.ensureVisible(find.byKey(const Key('counsellor_confirmed_by_link')));
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byKey(const Key('counsellor_confirmed_by_link'))).width, lessThanOrEqualTo(320));
     });
 
     testWidgets('resend is blocked for 60 seconds, then sends a new code', (tester) async {
